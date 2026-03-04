@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#f4c430">
+  <meta charset="UTF-8">
+  <title>Burguer NL</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #111;
+      color: #fff;
+      padding: 20px;
+      max-width: 600px;
+      margin: auto;
+    }
+    h1, h2, h3 {
+      color: #f4c430;
+    }
+    .menu, .carrito, .extras {
+      margin-bottom: 30px;
+    }
+    .item {
+      border: 1px solid #333;
+      padding: 10px;
+      margin-bottom: 10px;
+      border-radius: 5px;
+    }
+    button {
+      background: #f4c430;
+      border: none;
+      padding: 6px 10px;
+      cursor: pointer;
+      border-radius: 4px;
+      margin-top: 5px;
+    }
+    button.eliminar {
+      background: #e74c3c;
+      color: #fff;
+      margin-left: 10px;
+    }
+    input, select {
+      width: 100%;
+      padding: 8px;
+      margin-bottom: 10px;
+      border-radius: 4px;
+      border: none;
+    }
+  </style>
+</head>
+<body>
+
+<h1>🍔 Burguer NL</h1>
+
+<!-- MENÚ -->
+<div class="menu">
+  <h2>🍔 Menú</h2>
+
+  <div class="item">
+    <strong>Bustamante</strong> - $110<br>
+    Carne de res, queso, tocino, aderezo chipotle y espinaca.
+    <br><button onclick="agregarProducto('Bustamante',110)">Agregar</button>
+  </div>
+
+  <div class="item">
+    <strong>Linares</strong> - $110<br>
+    Carne de res, mermelada de tocino, chile serrano, aderezo chipotle, queso y espinaca.
+    <br><button onclick="agregarProducto('Linares',110)">Agregar</button>
+  </div>
+
+  <div class="item">
+    <strong>Hualahuises</strong> - $110<br>
+    Pechuga de pollo frita, aderezo jalapeño, pepinillos y coleslaw.
+    <br><button onclick="agregarProducto('Hualahuises',110)">Agregar</button>
+  </div>
+
+  <div class="item">
+    <strong>Monterrey</strong> - $110<br>
+    Carne de res, queso, aderezo chipotle, espinaca, cebolla frita y BBQ de la casa.
+    <br><button onclick="agregarProducto('Monterrey',110)">Agregar</button>
+  </div>
+
+  <div class="item">
+    <strong>Los Aldama</strong> - $110<br>
+    250 g de pechuga de pollo bañada en salsa búfalo, BBQ o habanero.
+    <br><button onclick="agregarProducto('Los Aldama',110)">Agregar</button>
+  </div>
+
+  <div class="item">
+    <strong>Haz doble tu burger</strong> - $30
+    <br><button onclick="agregarProducto('Doble carne',30)">Agregar</button>
+  </div>
+
+  <h2>➕ Extras</h2>
+
+  <div class="item">Papas - $50 <button onclick="agregarProducto('Papas',50)">Agregar</button></div>
+  <div class="item">Mermelada de tocino - $10 <button onclick="agregarProducto('Mermelada de tocino',10)">Agregar</button></div>
+  <div class="item">Aderezo chipotle - $10 <button onclick="agregarProducto('Aderezo chipotle',10)">Agregar</button></div>
+  <div class="item">Salsa BBQ - $10 <button onclick="agregarProducto('Salsa BBQ',10)">Agregar</button></div>
+  <div class="item">Salsa mango habanero - $10 <button onclick="agregarProducto('Salsa mango habanero',10)">Agregar</button></div>
+  <div class="item">Salsa búfalo - $10 <button onclick="agregarProducto('Salsa búfalo',10)">Agregar</button></div>
+  <div class="item">Refresco 355ml - $20 <button onclick="agregarProducto('Refresco',20)">Agregar</button></div>
+
+  <p><em>Todos los platillos incluyen papas fritas.</em></p>
+</div>
+
+<!-- CARRITO -->
+<div class="carrito">
+  <h2>🛒 Carrito</h2>
+  <ul id="listaCarrito"></ul>
+  <p><strong>Total: $<span id="total">0</span></strong></p>
+</div>
+
+<!-- UBICACIÓN -->
+<h3>📍 Ubicación</h3>
+<button onclick="obtenerUbicacion()">📡 Usar mi ubicación</button>
+<p id="sucursalInfo">Sucursal: No definida</p>
+
+<!-- DATOS -->
+<h3>📦 Datos de entrega</h3>
+<input id="direccion" placeholder="Dirección completa">
+
+<select id="pago">
+  <option value="Efectivo">Efectivo</option>
+  <option value="Tarjeta">Tarjeta</option>
+</select>
+
+<button onclick="enviarWhatsApp()">📲 Enviar pedido por WhatsApp</button>
+
+<script>
+let carrito = [];
+let total = 0;
+let sucursalSeleccionada = "";
+let ubicacionTexto = "";
+
+const sucursales = {
+  Guadalupe: { lat: 25.6768, lon: -100.2565 },
+  "Santa Catarina": { lat: 25.6742, lon: -100.4586 }
+};
+
+function agregarProducto(nombre, precio) {
+  carrito.push({ nombre, precio });
+  total += precio;
+  renderCarrito();
+}
+
+function eliminarProducto(index) {
+  total -= carrito[index].precio;
+  carrito.splice(index, 1);
+  renderCarrito();
+}
+
+function renderCarrito() {
+  const lista = document.getElementById("listaCarrito");
+  lista.innerHTML = "";
+
+  carrito.forEach((item, index) => {
+    const li = document.createElement("li");
+    li.textContent = item.nombre + " - $" + item.precio;
+
+    const btn = document.createElement("button");
+    btn.textContent = "X";
+    btn.className = "eliminar";
+    btn.onclick = () => eliminarProducto(index);
+
+    li.appendChild(btn);
+    lista.appendChild(li);
+  });
+
+  document.getElementById("total").textContent = total;
+}
+
+function obtenerUbicacion() {
+  navigator.geolocation.getCurrentPosition(pos => {
+    const lat = pos.coords.latitude;
+    const lon = pos.coords.longitude;
+
+    const d1 = distancia(lat, lon, sucursales.Guadalupe.lat, sucursales.Guadalupe.lon);
+    const d2 = distancia(lat, lon, sucursales["Santa Catarina"].lat, sucursales["Santa Catarina"].lon);
+
+    sucursalSeleccionada = d1 < d2 ? "Guadalupe" : "Santa Catarina";
+    ubicacionTexto = "Lat: " + lat.toFixed(4) + ", Lon: " + lon.toFixed(4);
+
+    document.getElementById("sucursalInfo").textContent =
+      "Sucursal asignada: " + sucursalSeleccionada;
+  });
+}
+
+function distancia(lat1, lon1, lat2, lon2) {
+  return Math.sqrt(Math.pow(lat1 - lat2, 2) + Math.pow(lon1 - lon2, 2));
+}
+
+function enviarWhatsApp() {
+  if (carrito.length === 0 || sucursalSeleccionada === "") {
+    alert("Completa el pedido y la ubicación");
+    return;
+  }
+
+  let mensaje = "📍 Pedido Burguer NL\n";
+  mensaje += "🏪 Sucursal: " + sucursalSeleccionada + "\n";
+  mensaje += "📡 Ubicación: " + ubicacionTexto + "\n";
+  mensaje += "------------------\n";
+
+  carrito.forEach(p => {
+    mensaje += p.nombre + " - $" + p.precio + "\n";
+  });
+
+  mensaje += "------------------\n";
+  mensaje += "💰 Total: $" + total + "\n";
+  mensaje += "🏠 Dirección: " + document.getElementById("direccion").value + "\n";
+  mensaje += "💳 Pago: " + document.getElementById("pago").value;
+
+  const numero = "521XXXXXXXXXX";
+  window.open("https://wa.me/" + numero + "?text=" + encodeURIComponent(mensaje), "_blank");
+}
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js');
+}
+</script>
+</body>
+</html>
